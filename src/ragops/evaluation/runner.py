@@ -8,7 +8,7 @@ from statistics import mean
 from time import perf_counter
 from typing import NotRequired, TypedDict, cast
 
-from ragops.governance.audit import AuditLogger
+from ragops.governance.audit import EVALUATION_EVENT, AuditLogger
 from ragops.monitoring.metrics import MetricsRegistry
 from ragops.storage.json_store import JsonRepository
 from ragops.storage.models import QueryUser, Role
@@ -92,6 +92,7 @@ def run_evaluation(
         repository,
         audit_logger=AuditLogger(evidence_dir / "audit-events.jsonl"),
         metrics=metrics,
+        event_type=EVALUATION_EVENT,
     )
     cases = _load_gold(gold_path)
     case_results: list[CaseResult] = []

@@ -157,6 +157,24 @@ def test_evaluation_report_gives_totals_without_cases_or_names(tmp_path: Path) -
     assert all(isinstance(value, int | float) for value in body.values())
 
 
+def test_evaluation_run_does_not_push_questions_out_of_the_audit_view(tmp_path: Path) -> None:
+    client = api_client(tmp_path)
+    payload = {"question": "Was kostet Atlas?", "tenant_id": "tenant-alpha", "role": "sales"}
+    correlation_id = client.post("/v1/query", json=payload).json()["correlation_id"]
+
+    for _ in range(2):
+        client.post("/v1/evaluations/run", params=ALPHA_ADMIN)
+
+    lines = (tmp_path / "audit-events.jsonl").read_text(encoding="utf-8").splitlines()
+    alpha = [event for event in map(json.loads, lines) if event["tenant_id"] == "tenant-alpha"]
+    # The run stays in the log, with more events than the view holds.
+    assert [event["event_type"] for event in alpha[:2]] == ["query", "evaluation"]
+    assert {event["event_type"] for event in alpha[1:]} == {"evaluation"}
+    assert len(alpha) > 101
+    (event,) = client.get("/v1/audit-events", params=ALPHA_ADMIN).json()
+    assert (event["event_type"], event["correlation_id"]) == ("query", correlation_id)
+
+
 @pytest.mark.parametrize("params", INCOMPLETE_CALLERS)
 def test_evaluation_run_requires_tenant_and_role(tmp_path: Path, params: dict[str, str]) -> None:
     client = api_client(tmp_path)

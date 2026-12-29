@@ -10,6 +10,10 @@ from uuid import uuid4
 from ragops.security.pii import mask_pii
 from ragops.storage.models import AuditEvent, Outcome, QueryUser
 
+QUERY_EVENT = "query"
+# Questions of the gold dataset, kept in the log but not shown among the latest events.
+EVALUATION_EVENT = "evaluation"
+
 
 class AuditLogger:
     def __init__(self, path: Path) -> None:

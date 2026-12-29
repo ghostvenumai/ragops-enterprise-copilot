@@ -89,7 +89,8 @@ excerpts and single results are only in the report file `rag-evaluation.json` un
 GET /v1/audit-events returns the latest 100 redacted events of the tenant as structured JSON
 objects. Fields include timestamp, event type, tenant ID, user ID, outcome,
 correlation ID, and bounded details. Full questions and document bodies are not
-returned.
+returned. Questions of an evaluation run are logged with the event type `evaluation`
+and are not part of this list.
 
 **outcome** has four values:
 

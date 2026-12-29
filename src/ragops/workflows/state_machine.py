@@ -10,7 +10,7 @@ from uuid import uuid4
 
 from ragops.auth.rbac import AuthorizationError, can_access_crm, require_tenant
 from ragops.config.settings import DEMO_REFERENCE_DATE, RUNTIME_EVIDENCE_DIR
-from ragops.governance.audit import AuditLogger
+from ragops.governance.audit import QUERY_EVENT, AuditLogger
 from ragops.llm.providers import LLMProvider, provider_from_env
 from ragops.monitoring.metrics import MetricsRegistry
 from ragops.retrieval.evidence import (
@@ -127,12 +127,14 @@ class RAGWorkflow:
         audit_logger: AuditLogger | None = None,
         metrics: MetricsRegistry | None = None,
         reference_date: date = DEMO_REFERENCE_DATE,
+        event_type: str = QUERY_EVENT,
     ) -> None:
         self.repository = repository
         self.provider = provider or provider_from_env()
         self.audit_logger = audit_logger or AuditLogger(RUNTIME_EVIDENCE_DIR / "audit-events.jsonl")
         self.metrics = metrics or MetricsRegistry()
         self.reference_date = reference_date
+        self.event_type = event_type
 
     def run(self, request: QueryRequest) -> WorkflowState:
         started = time.perf_counter()
@@ -592,7 +594,7 @@ class RAGWorkflow:
     def _audit(self, state: WorkflowState) -> None:
         self.audit_logger.record(
             correlation_id=state.request.correlation_id,
-            event_type="query",
+            event_type=self.event_type,
             user=state.request.user,
             outcome=state.outcome,
             details={

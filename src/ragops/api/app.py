@@ -18,7 +18,7 @@ from ragops.api.schemas import (
 )
 from ragops.auth.rbac import can_read_audit, can_read_document, can_run_evaluation
 from ragops.config.settings import Settings
-from ragops.governance.audit import AuditLogger
+from ragops.governance.audit import EVALUATION_EVENT, AuditLogger
 from ragops.monitoring.metrics import MetricsRegistry
 from ragops.storage.json_store import JsonRepository
 from ragops.storage.models import QueryUser, Role
@@ -198,7 +198,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         events: list[dict[str, Any]] = []
         for line in path.read_text(encoding="utf-8").splitlines():
             event = json.loads(line)
-            if isinstance(event, dict) and event.get("tenant_id") == reader.tenant_id:
+            if (
+                isinstance(event, dict)
+                and event.get("tenant_id") == reader.tenant_id
+                and event.get("event_type") != EVALUATION_EVENT
+            ):
                 events.append(event)
         return events[-100:]
 
