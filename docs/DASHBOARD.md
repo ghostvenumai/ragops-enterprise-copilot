@@ -57,7 +57,8 @@ Unterhaltung** gelöscht werden. Ein Wechsel von Mandant oder Rolle verwirft ihn
 auch auf den anderen Seiten; ein Hinweis im Chat sagt das. Ansicht und Export enthalten
 deshalb nur Antworten, die für die aktuelle Auswahl freigegeben wurden. Anwendungscode
 persistiert den Verlauf weder serverseitig noch im Browser-Speicher. Die Zähler unter
-Monitoring und Governance sind Summen über alle Mandanten und Rollen.
+Monitoring und Governance sind Summen über alle Mandanten und Rollen. Nur
+„Audit-Ereignisse“ zählt allein den gewählten Mandanten.
 
 ## Identitätsgrenze
 
