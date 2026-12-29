@@ -118,7 +118,8 @@ def test_governance_page_shows_outcomes_and_counters(client: TestClient) -> None
     ]
     values = {metric.label: metric.value for metric in page.metric}
     assert values["Blockierte Zugriffe"] == "2"
-    assert values["Erkannte Prompt-Injections (Fragen und Dokumente)"] == "1"
+    assert values["Prompt-Injections"] == "1"
+    assert page.metric[0].help == "Zählt Fragen und Dokumente"
 
     monitoring = AppTest.from_function(monitoring_page, default_timeout=30).run()
     assert {metric.label: metric.value for metric in monitoring.metric}["Erfolgsquote"] == "100%"

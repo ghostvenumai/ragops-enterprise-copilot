@@ -728,8 +728,9 @@ def render_governance(tenant_id: str, role: str) -> None:
     st.write("")
     cols = st.columns(3)
     cols[0].metric(
-        "Erkannte Prompt-Injections (Fragen und Dokumente)",
+        "Prompt-Injections",
         int(live.get("prompt_injection_detections", 0)),
+        help="Zählt Fragen und Dokumente",
     )
     cols[1].metric("Blockierte Zugriffe", int(live.get("blocked_access_attempts", 0)))
     cols[2].metric("Audit-Ereignisse", "--" if events is None else len(events))
