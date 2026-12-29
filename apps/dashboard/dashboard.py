@@ -329,6 +329,15 @@ def inject_styles() -> None:
         .guard-title { color: var(--ink); font-weight: 700; font-size: .84rem; }
         .guard-state { color: var(--brand); font-size: .75rem; margin-top: .3rem; }
         hr { border-color: var(--line) !important; }
+        /* Four tiles in a row wrap instead of cutting off labels and values. */
+        @media (min-width: 761px) {
+            [data-testid="stHorizontalBlock"]:has(
+                > [data-testid="stColumn"]:nth-child(4) [data-testid="stMetric"]
+            ) { flex-wrap: wrap; }
+            [data-testid="stHorizontalBlock"]:has(
+                > [data-testid="stColumn"]:nth-child(4) [data-testid="stMetric"]
+            ) > [data-testid="stColumn"] { flex: 1 1 215px; min-width: 215px; }
+        }
         @media (max-width: 760px) {
             [data-testid="stMainBlockContainer"] { padding: 1rem .8rem 4.5rem; }
             .page-title { font-size: 1.45rem; }
