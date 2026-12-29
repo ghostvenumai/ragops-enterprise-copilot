@@ -1,0 +1,59 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]" -c constraints.txt
+      - name: Verify
+        run: make verify
+      - name: Upload evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence
+          path: runtime/evidence/
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Docker image
+        run: docker build -t ragops-enterprise-copilot:ci .
+
+  docker-start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, start and wait for healthy services
+        run: make up UP_FLAGS="--detach --wait --wait-timeout 300"
+      - name: Ask the API a question
+        run: |
+          curl --fail --silent --show-error http://127.0.0.1:8000/v1/query \
+            -H 'content-type: application/json' \
+            -d '{"question": "Was kostet Atlas?", "tenant_id": "tenant-alpha", "role": "sales"}' \
+            | tee answer.json
+          jq -e '.abstained == false and (.citations | length) > 0' answer.json
+      - name: Open the user interface
+        run: |
+          curl --fail --silent --show-error http://127.0.0.1:8501/_stcore/health
+          curl --fail --silent --show-error http://127.0.0.1:8501/ | grep -qi '<title>'
+      - name: Show logs after a failure
+        if: failure()
+        run: docker compose --profile demo logs --no-color --tail 100
+      - name: Stop and check that nothing is left
+        if: always()
+        run: |
+          make down
+          test -z "$(docker compose --profile demo ps --all --quiet)"

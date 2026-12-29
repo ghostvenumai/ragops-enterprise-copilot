@@ -1,0 +1,10 @@
+[
+  {
+    "id": "CVE-2026-137940",
+    "package": "pillow",
+    "recorded": "2026-12-28",
+    "expires": "2027-02-28",
+    "reason": "No fixed Pillow release exists. The flaw is a crash in ImageMath integer division on crafted images. Pillow is only installed as a Streamlit dependency; RAGOps accepts no images and neither RAGOps nor any other installed package calls ImageMath.",
+    "action": "Upgrade Pillow and delete this entry as soon as a fixed release is available."
+  }
+]
