@@ -11,6 +11,7 @@ from streamlit.testing.v1 import AppTest
 
 from ragops.api.app import create_app
 from ragops.config.settings import Settings
+from ragops.workflows.state_machine import RAGWorkflow
 
 BLOCKED = "Prompt Injection blockiert"
 EXCLUDED = "Ein verdächtiger Dokumentteil wurde nicht verwendet"
@@ -123,6 +124,25 @@ def test_governance_page_shows_outcomes_and_counters(client: TestClient) -> None
 
     monitoring = AppTest.from_function(monitoring_page, default_timeout=30).run()
     assert {metric.label: metric.value for metric in monitoring.metric}["Erfolgsquote"] == "100%"
+
+
+def test_technical_fault_is_named_in_the_log(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fail(*_: object) -> None:
+        raise RuntimeError("synthetic fault")
+
+    monkeypatch.setattr(RAGWorkflow, "_knowledge_retrieval", fail)
+    with pytest.raises(RuntimeError):
+        client.post(
+            "/v1/query",
+            json={"question": "Was kostet Atlas?", "tenant_id": "tenant-alpha", "role": "sales"},
+        )
+
+    page = AppTest.from_function(governance_page, default_timeout=30).run()
+    assert list(page.dataframe[0].value["outcome"]) == ["Technischer Fehler"]
+    monitoring = AppTest.from_function(monitoring_page, default_timeout=30).run()
+    assert {metric.label: metric.value for metric in monitoring.metric}["Erfolgsquote"] == "0%"
 
 
 def full_dashboard() -> None:

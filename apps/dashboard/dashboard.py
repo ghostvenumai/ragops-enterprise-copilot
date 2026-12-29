@@ -49,7 +49,12 @@ DEMO_SCENE_NAVIGATION = {
     "monitoring": "Monitoring",
     "governance": "Governance & Audit",
 }
-OUTCOMES = {"Beantwortet": "success", "Abgelehnt": "refused", "Blockiert": "blocked"}
+OUTCOMES = {
+    "Beantwortet": "success",
+    "Abgelehnt": "refused",
+    "Blockiert": "blocked",
+    "Technischer Fehler": "error",
+}
 DEMO_SCENE_QUESTIONS = {
     "answer": (
         "Welche Enterprise-Kunden haben offene kritische Supportfälle und einen Vertrag, "

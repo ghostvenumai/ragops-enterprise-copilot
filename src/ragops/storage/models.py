@@ -110,8 +110,9 @@ class QueryUser:
     role: Role
 
 
-# Answered, refused for lack of evidence or clearance, or denied access and attacks.
-Outcome = Literal["success", "refused", "blocked"]
+# Answered, refused for lack of evidence or clearance, denied access and attacks, or
+# aborted by a technical fault.
+Outcome = Literal["success", "refused", "blocked", "error"]
 
 
 @dataclass(frozen=True)

@@ -7,8 +7,12 @@ import pytest
 from fastapi.testclient import TestClient
 
 from ragops.api.app import create_app
+from ragops.auth.rbac import AuthorizationError
 from ragops.config.settings import Settings
+from ragops.governance.audit import AuditLogger
 from ragops.storage.json_store import JsonRepository
+from ragops.workflows import state_machine
+from ragops.workflows.state_machine import RAGWorkflow
 
 ALPHA_ADMIN = {"tenant_id": "tenant-alpha", "role": "admin"}
 ALPHA_VIEWER = {"tenant_id": "tenant-alpha", "role": "viewer"}
@@ -263,6 +267,58 @@ def test_audit_outcome_and_counters(
     # Refusing and blocking are intended behaviour, not a technical failure.
     assert (metrics["success_count"], metrics["failure_count"]) == ("1", "0")
     assert float(metrics["success_rate"]) == 1.0
+
+
+def fail(*_: object, **__: object) -> None:
+    raise RuntimeError("synthetic fault")
+
+
+def metric_values(client: TestClient) -> dict[str, float]:
+    lines = client.get("/metrics").text.splitlines()
+    return {name: float(value) for name, value in (line.split(" ") for line in lines)}
+
+
+def test_technical_fault_counts_as_failure(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    app = create_app(Settings(data_dir=Path("data/synthetic"), evidence_dir=tmp_path))
+    client = TestClient(app, raise_server_exceptions=False)
+    payload = {"question": "Was kostet Atlas?", "tenant_id": "tenant-alpha", "role": "sales"}
+    assert client.post("/v1/query", json=payload).status_code == 200
+
+    with monkeypatch.context() as patch:
+        patch.setattr(RAGWorkflow, "_knowledge_retrieval", fail)
+        assert client.post("/v1/query", json=payload).status_code == 500
+
+    events = client.get("/v1/audit-events", params=ALPHA_ADMIN).json()
+    assert [event["outcome"] for event in events] == ["success", "error"]
+    assert "synthetic fault" not in json.dumps(events)
+    values = metric_values(client)
+    assert values["ragops_failure_count"] == 1
+    assert values["ragops_success_rate"] == 0.5
+    assert values["ragops_blocked_access_attempts"] == 0
+
+    # Without an audit record the request is aborted too.
+    with monkeypatch.context() as patch:
+        patch.setattr(AuditLogger, "record", fail)
+        assert client.post("/v1/query", json=payload).status_code == 500
+    assert metric_values(client)["ragops_failure_count"] == 2
+
+
+def test_denied_tenant_context_is_blocked_and_no_fault(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def deny(*_: object) -> None:
+        raise AuthorizationError("synthetic denial")
+
+    monkeypatch.setattr(state_machine, "require_tenant", deny)
+    client = api_client(tmp_path)
+    payload = {"question": "Was kostet Atlas?", "tenant_id": "tenant-alpha", "role": "sales"}
+
+    assert client.post("/v1/query", json=payload).json()["abstained"] is True
+    (event,) = client.get("/v1/audit-events", params=ALPHA_ADMIN).json()
+    assert event["outcome"] == "blocked"
+    values = metric_values(client)
+    assert values["ragops_success_rate"] == 1
+    assert values["ragops_blocked_access_attempts"] == 1
 
 
 @pytest.mark.parametrize("path", READING_PATHS)

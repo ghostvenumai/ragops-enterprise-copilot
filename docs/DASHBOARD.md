@@ -76,7 +76,8 @@ Authentifizierung. Produktive Bereitstellungen müssen:
 - API-Fehler werden in begrenzte, benutzersichere Meldungen umgewandelt.
 - Faktenantworten zeigen ihre Quellen; kontrollierte Ablehnungen bleiben sichtbar.
 - Audit-Daten stammen aus strukturierten, bereits redigierten API-Ereignissen. Das
-  Ergebnis steht dort als „Beantwortet“, „Abgelehnt“ oder „Blockiert“.
+  Ergebnis steht dort als „Beantwortet“, „Abgelehnt“, „Blockiert“ oder
+  „Technischer Fehler“.
 - Chatrollen werden für die Darstellung strikt auf `user` und `assistant` begrenzt.
 
 ## Konfiguration

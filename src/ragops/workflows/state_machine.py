@@ -94,7 +94,8 @@ class WorkflowState:
     citations: list[Citation] = field(default_factory=list)
     answer: str = ""
     abstained: bool = False
-    errors: list[str] = field(default_factory=list)
+    # A technical fault aborted the request. Refusing and blocking are not faults.
+    failed: bool = False
     injection_findings: list[str] = field(default_factory=list)
     # The question itself was blocked, as opposed to a document that was left out.
     injection_blocked: bool = False
@@ -110,6 +111,8 @@ class WorkflowState:
 
     @property
     def outcome(self) -> Outcome:
+        if self.failed:
+            return "error"
         if self.access_denied or self.injection_blocked:
             return "blocked"
         return "refused" if self.abstained or not self.answer else "success"
@@ -144,13 +147,15 @@ class RAGWorkflow:
             self._evidence_gate(state)
             self._response_composer(state)
             self._citation_validator(state)
-        except AuthorizationError as exc:
-            state.errors.append(str(exc))
+        except AuthorizationError:
             state.access_denied = True
             state.abstained = True
             state.answer = (
                 "Zugriff verweigert: Der angeforderte Mandantenkontext ist nicht freigegeben."
             )
+        except Exception:
+            state.failed = True
+            raise
         finally:
             state.total_latency_ms = round((time.perf_counter() - started) * 1000, 3)
             self._evaluation_and_audit(state)
@@ -561,12 +566,21 @@ class RAGWorkflow:
             state.answer = "Antwort verweigert: Faktenantwort ohne ausreichende Quellenabdeckung."
 
     def _evaluation_and_audit(self, state: WorkflowState) -> None:
+        try:
+            self._audit(state)
+        except Exception:
+            # Without its audit record the request is aborted, so it counts as a fault.
+            state.failed = True
+            raise
+        finally:
+            self._record_metrics(state)
+
+    def _record_metrics(self, state: WorkflowState) -> None:
         citation_coverage = 1.0 if state.abstained or state.citations else 0.0
-        success = not state.errors
         self.metrics.prompt_injection_detections += int(bool(state.injection_findings))
         self.metrics.blocked_access_attempts += int(state.access_denied)
         self.metrics.record_request(
-            success=success,
+            success=not state.failed,
             latency_ms=state.total_latency_ms,
             retrieval_latency_ms=state.retrieval_latency_ms,
             llm_latency_ms=state.llm_latency_ms,
@@ -574,6 +588,8 @@ class RAGWorkflow:
             cost_eur=state.estimated_cost_eur,
             citation_coverage=citation_coverage,
         )
+
+    def _audit(self, state: WorkflowState) -> None:
         self.audit_logger.record(
             correlation_id=state.request.correlation_id,
             event_type="query",

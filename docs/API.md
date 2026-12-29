@@ -91,15 +91,16 @@ objects. Fields include timestamp, event type, tenant ID, user ID, outcome,
 correlation ID, and bounded details. Full questions and document bodies are not
 returned.
 
-**outcome** has three values:
+**outcome** has four values:
 
 | Value | Meaning |
 |---|---|
 | `success` | answered |
 | `refused` | no sufficient source or no clearance for the data |
 | `blocked` | access denied because of role or tenant, or an attack in the question |
+| `error` | aborted by a technical fault |
 
 In `/metrics`, `ragops_blocked_access_attempts` counts questions denied because of
 role or tenant. `ragops_prompt_injection_detections` counts questions with an attack
 pattern and searches that found a prepared document. Refusing and blocking are
-intended behaviour and do not lower the success rate.
+intended behaviour and do not lower the success rate; a technical fault does.
