@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import itertools
 import json
 from io import BytesIO
 from urllib.error import HTTPError
@@ -175,3 +176,57 @@ def test_audit_view_still_reports_other_errors(monkeypatch: pytest.MonkeyPatch) 
 
     with pytest.raises(dashboard.DashboardApiError):
         dashboard.load_audit_events("tenant-alpha", "admin")
+
+
+class Interrupted(Exception):
+    """Stands for Streamlit stopping a run because the next input arrived."""
+
+
+class InterruptibleState(dict[str, object]):
+    """Session state that stops the run at one access, as Streamlit does at any access."""
+
+    stop_at: int | None = None
+
+    def _access(self) -> None:
+        if self.stop_at is not None:
+            self.stop_at -= 1
+            if self.stop_at < 0:
+                self.stop_at = None
+                raise Interrupted
+
+    def get(self, key: str, default: object = None) -> object:  # type: ignore[override]
+        self._access()
+        return super().get(key, default)
+
+    def pop(self, key: str, default: object = None) -> object:  # type: ignore[override]
+        self._access()
+        return super().pop(key, default)
+
+    def __setattr__(self, key: str, value: object) -> None:
+        if key == "stop_at":
+            super().__setattr__(key, value)
+            return
+        self._access()
+        self[key] = value
+
+
+def test_interrupted_change_still_discards_the_chat(monkeypatch: pytest.MonkeyPatch) -> None:
+    for step in itertools.count():
+        state = InterruptibleState(chat_context=("tenant-alpha", "sales"), messages=["customer"])
+        monkeypatch.setattr(dashboard.st, "session_state", state)
+        state.stop_at = step
+        try:
+            dashboard.start_new_chat_on_context_change("tenant-alpha", "viewer")
+        except Interrupted:
+            dashboard.start_new_chat_on_context_change("tenant-alpha", "viewer")
+            interrupted = True
+        else:
+            interrupted = False
+
+        assert "messages" not in state, f"interrupted at access {step}"
+        assert state["context_changed"] is True
+        assert state["chat_context"] == ("tenant-alpha", "viewer")
+        if not interrupted:
+            break
+    # At least reading the old selection, dropping the chat and storing the new one.
+    assert step >= 3

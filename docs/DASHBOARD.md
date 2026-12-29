@@ -55,8 +55,9 @@ Zusammenfassungen und ihre Regressionstests gemeinsam aktualisiert werden.
 Der Chatverlauf gilt nur für die aktuelle Sitzung und kann mit **Neue
 Unterhaltung** gelöscht werden. Ein Wechsel von Mandant oder Rolle verwirft ihn immer,
 auch auf den anderen Seiten; ein Hinweis im Chat sagt das. Ansicht und Export enthalten
-deshalb nur Antworten, die für die aktuelle Auswahl freigegeben wurden. Anwendungscode persistiert ihn weder
-serverseitig noch im Browser-Speicher.
+deshalb nur Antworten, die für die aktuelle Auswahl freigegeben wurden. Anwendungscode
+persistiert den Verlauf weder serverseitig noch im Browser-Speicher. Die Zähler unter
+Monitoring und Governance sind Summen über alle Mandanten und Rollen.
 
 ## Identitätsgrenze
 

@@ -430,10 +430,12 @@ def start_new_chat_on_context_change(tenant_id: str, role: str) -> None:
     """
     context = (tenant_id, role)
     previous = st.session_state.get("chat_context", context)
-    st.session_state.chat_context = context
     if previous != context:
         st.session_state.pop("messages", None)
         st.session_state.context_changed = True
+    # Stored last: Streamlit may stop a run at any access to the session state. The next
+    # run then still sees the change and discards the chat.
+    st.session_state.chat_context = context
 
 
 def render_citations(citations: list[dict[str, object]]) -> None:
