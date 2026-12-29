@@ -53,7 +53,9 @@ Zusammenfassungen und ihre Regressionstests gemeinsam aktualisiert werden.
    gefunden, heißt es „Ein verdächtiger Dokumentteil wurde nicht verwendet“.
 
 Der Chatverlauf gilt nur für die aktuelle Sitzung und kann mit **Neue
-Unterhaltung** gelöscht werden. Anwendungscode persistiert ihn weder
+Unterhaltung** gelöscht werden. Ein Wechsel von Mandant oder Rolle verwirft ihn immer,
+auch auf den anderen Seiten; ein Hinweis im Chat sagt das. Ansicht und Export enthalten
+deshalb nur Antworten, die für die aktuelle Auswahl freigegeben wurden. Anwendungscode persistiert ihn weder
 serverseitig noch im Browser-Speicher.
 
 ## Identitätsgrenze

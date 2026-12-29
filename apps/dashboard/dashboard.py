@@ -55,6 +55,7 @@ OUTCOMES = {
     "Blockiert": "blocked",
     "Technischer Fehler": "error",
 }
+CONTEXT_CHANGED_NOTE = "Neue Unterhaltung, weil Mandant oder Rolle gewechselt wurde."
 DEMO_SCENE_QUESTIONS = {
     "answer": (
         "Welche Enterprise-Kunden haben offene kritische Supportfälle und einen Vertrag, "
@@ -372,6 +373,7 @@ def render_sidebar(default_navigation: str = "Copilot") -> tuple[str, str, int, 
         )
         if st.button("Neue Unterhaltung", icon=":material/add_comment:", width="stretch"):
             st.session_state.pop("messages", None)
+            st.session_state.pop("context_changed", None)
             st.rerun()
         st.divider()
         tenant_label = st.selectbox("Mandant", tuple(TENANTS))
@@ -409,6 +411,20 @@ def initialize_chat() -> None:
                 "abstained": False,
             }
         ]
+
+
+def start_new_chat_on_context_change(tenant_id: str, role: str) -> None:
+    """Discard the conversation when tenant or role changes.
+
+    Its answers were released for the previous selection only. This runs before any
+    page is rendered, so neither the chat nor the export can show them afterwards.
+    """
+    context = (tenant_id, role)
+    previous = st.session_state.get("chat_context", context)
+    st.session_state.chat_context = context
+    if previous != context:
+        st.session_state.pop("messages", None)
+        st.session_state.context_changed = True
 
 
 def render_citations(citations: list[dict[str, object]]) -> None:
@@ -466,6 +482,7 @@ def submit_question(question: str, tenant_id: str, role: str, top_k: int) -> Non
     question = question.strip()
     if not question:
         return
+    st.session_state.pop("context_changed", None)
     st.session_state.messages.append({"role": "user", "content": question})
     try:
         response = api_request(
@@ -533,6 +550,8 @@ def render_copilot(tenant_id: str, role: str, top_k: int, demo_scene: str = "") 
     )
     initialize_chat()
     seed_demo_chat(demo_scene, tenant_id, role, top_k)
+    if st.session_state.get("context_changed"):
+        st.info(CONTEXT_CHANGED_NOTE, icon=":material/restart_alt:")
     if len(st.session_state.messages) == 1:
         columns = st.columns(3)
         for column, (label, suggested_question) in zip(columns, SUGGESTED_QUESTIONS, strict=True):
@@ -787,6 +806,7 @@ def main() -> None:
     inject_styles()
     demo_scene = normalize_demo_scene(st.query_params.get("demo_scene", ""))
     tenant_id, role, top_k, navigation = render_sidebar(navigation_for_demo_scene(demo_scene))
+    start_new_chat_on_context_change(tenant_id, role)
     if navigation == "Copilot":
         render_copilot(tenant_id, role, top_k, demo_scene)
     elif navigation == "Wissensbasis":

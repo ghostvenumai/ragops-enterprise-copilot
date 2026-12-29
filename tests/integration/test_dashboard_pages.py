@@ -167,3 +167,99 @@ def test_role_nur_lesen_is_denied_customer_data(client: TestClient) -> None:
         "/v1/audit-events", params={"tenant_id": "tenant-alpha", "role": "admin"}
     ).json()
     assert [event["outcome"] for event in events] == ["success", "blocked"]
+
+
+CUSTOMER = "Acme"
+
+
+def ask_for_customer_data() -> AppTest:
+    """A conversation as "Vertrieb" that names a customer of Atlas Industrial."""
+    page = AppTest.from_function(full_dashboard, default_timeout=30).run()
+    page.chat_input[0].set_value(TICKET_QUESTION).run()
+    assert not page.exception
+    assert CUSTOMER in visible_text(page)
+    assert page.get("download_button")
+    return page
+
+
+def visible_text(page: AppTest) -> str:
+    elements = [*page.markdown, *page.warning, *page.info, *page.caption, *page.error]
+    return "\n".join(str(element.value) for element in elements)
+
+
+@pytest.mark.parametrize(
+    ("selectbox", "value"),
+    [(1, "Nur Lesen"), (1, "Administration"), (0, "Orion Health Systems")],
+)
+def test_changing_role_or_tenant_starts_a_new_chat(
+    client: TestClient, selectbox: int, value: str
+) -> None:
+    page = ask_for_customer_data()
+
+    page.sidebar.selectbox[selectbox].select(value).run()
+
+    assert not page.exception
+    assert CUSTOMER not in visible_text(page)
+    assert TICKET_QUESTION not in visible_text(page)
+    assert not page.get("download_button")
+    assert [info.value for info in page.info] == [dashboard.CONTEXT_CHANGED_NOTE]
+
+    # Changing back does not bring the old conversation back either.
+    page.sidebar.selectbox[selectbox].select_index(0).run()
+    assert CUSTOMER not in visible_text(page)
+
+    # The hint disappears with the next question.
+    page.chat_input[0].set_value("Was kostet Atlas?").run()
+    assert not page.info
+
+
+@pytest.mark.parametrize("other_page", ["Wissensbasis", "Monitoring", "Governance & Audit"])
+@pytest.mark.parametrize(("selectbox", "value"), [(1, "Nur Lesen"), (0, "Orion Health Systems")])
+def test_change_on_another_page_discards_the_chat_too(
+    client: TestClient, other_page: str, selectbox: int, value: str
+) -> None:
+    page = ask_for_customer_data()
+
+    page.sidebar.radio[0].set_value(other_page).run()
+    page.sidebar.selectbox[selectbox].select(value).run()
+    assert CUSTOMER not in visible_text(page)
+    page.sidebar.radio[0].set_value("Copilot").run()
+
+    assert not page.exception
+    assert CUSTOMER not in visible_text(page)
+    assert not page.get("download_button")
+    assert [info.value for info in page.info] == [dashboard.CONTEXT_CHANGED_NOTE]
+
+
+@pytest.mark.parametrize(("selectbox", "value"), [(1, "Nur Lesen"), (0, "Orion Health Systems")])
+def test_export_holds_only_the_chat_of_the_current_selection(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, selectbox: int, value: str
+) -> None:
+    exports: list[str] = []
+    original = dashboard.export_chat
+
+    def record(messages: list[dict[str, object]]) -> str:
+        exports.append(original(messages))
+        return exports[-1]
+
+    monkeypatch.setattr(dashboard, "export_chat", record)
+    page = ask_for_customer_data()
+    assert CUSTOMER in exports[-1]
+
+    exports.clear()
+    page.sidebar.selectbox[selectbox].select(value).run()
+    page.chat_input[0].set_value("Was gibt es heute in der Kantine?").run()
+
+    assert exports
+    assert "Kantine" in exports[-1]
+    assert [export for export in exports if CUSTOMER in export or TICKET_QUESTION in export] == []
+
+
+def test_chat_stays_when_only_the_page_changes(client: TestClient) -> None:
+    page = ask_for_customer_data()
+
+    page.sidebar.radio[0].set_value("Monitoring").run()
+    page.sidebar.radio[0].set_value("Copilot").run()
+
+    assert CUSTOMER in visible_text(page)
+    assert not page.info
