@@ -94,8 +94,8 @@ Stand 29.12.2026, erzeugt mit `make evidence`:
 
 | Messwert | Wert |
 |---|---:|
-| Automatische Tests | 295 bestanden |
-| Abdeckung `src/ragops` und `loop` (Zeilen) | 97,9 % |
+| Automatische Tests | 303 bestanden |
+| Abdeckung `src/ragops` und `loop` (Zeilen) | 98,3 % |
 | Gold-Fragen | 124 (64 beantwortbar, 60 nicht beantwortbar) |
 | Beantwortbare Fragen mit richtiger erster Quelle | 92,2 % |
 | Nicht beantwortbare Fragen abgelehnt | 100 % |

@@ -9,6 +9,7 @@ from typing import Annotated, Any
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.responses import PlainTextResponse
 
+from ragops import __version__
 from ragops.api.schemas import (
     TENANT_PATTERN,
     CitationApi,
@@ -69,7 +70,7 @@ Reader = Annotated[QueryUser, Depends(_reader)]
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
-    app = FastAPI(title="RAGOps Enterprise Copilot", version="0.1.0")
+    app = FastAPI(title="RAGOps Enterprise Copilot", version=__version__)
     workflow = _workflow(settings)
 
     @app.get("/health")

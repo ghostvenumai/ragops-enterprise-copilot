@@ -1,7 +1,17 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 - 2026-12-29
 
+- The README links the case study below the introduction, in the English summary and
+  under "Mehr". A test checks that its relative links point to existing files.
+- The dashboard offers the role "Nur Lesen" (`viewer`), so visitors can see access to
+  customer data being denied.
+- A request aborted by a technical fault counts as a failure in the success rate and
+  is logged with the outcome `error`.
+- Evaluation runs are logged with the event type `evaluation` and no longer push
+  questions out of the audit view.
+- Shortened the label of the prompt injection counter; CI uses actions that run on
+  Node.js 24.
 - The audit outcome separates `success`, `refused` and `blocked`. The counter for
   blocked access counts questions denied because of role or tenant.
 - `POST /v1/query` requires a role; a missing one returns 422.
