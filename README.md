@@ -8,6 +8,9 @@ und klar ablehnt, wenn die Unterlagen nichts hergeben oder die Rolle nicht reich
 Kein API-Schlüssel, keine Kosten, ausschließlich synthetische Daten.
 [English summary](#english-summary)
 
+**[Fallstudie: Ein Firmen-Assistent, der auch Nein sagt](docs/CASE_STUDY_SECURITY.md)**
+zeigt, welche Risiken geprüft wurden, welche Fehler dabei auffielen und was offen bleibt.
+
 ![Antwort mit Quelle, Ablehnung und blockierter Angriff](evidence/dashboard-desktop.png)
 
 ## Starten
@@ -135,8 +138,12 @@ first and all unanswerable ones are refused. On held-out questions the answer ra
 was lower, 72.2 percent (13 of 18); two of the four new ones fail on vocabulary the
 system does not know. This is a portfolio project, not a production release.
 
+The [security case study](docs/CASE_STUDY_SECURITY.md) (in German) covers the risks
+tested, the flaws found and what remains open.
+
 ## Mehr
 
+[Fallstudie](docs/CASE_STUDY_SECURITY.md) ·
 [Architektur](docs/ARCHITECTURE.md) · [API](docs/API.md) ·
 [Oberfläche](docs/DASHBOARD.md) · [Wissensbasis](docs/KNOWLEDGE_BASE.md) ·
 [Deployment](docs/DEPLOYMENT.md) · [Fehlerhilfe](docs/TROUBLESHOOTING.md) ·
