@@ -122,3 +122,27 @@ def test_governance_page_shows_outcomes_and_counters(client: TestClient) -> None
 
     monitoring = AppTest.from_function(monitoring_page, default_timeout=30).run()
     assert {metric.label: metric.value for metric in monitoring.metric}["Erfolgsquote"] == "100%"
+
+
+def full_dashboard() -> None:
+    from apps.dashboard import dashboard
+
+    dashboard.main()
+
+
+def test_role_nur_lesen_is_denied_customer_data(client: TestClient) -> None:
+    page = AppTest.from_function(full_dashboard, default_timeout=30).run()
+    page.chat_input[0].set_value(TICKET_QUESTION).run()
+    # The same question is answered for the preselected role.
+    assert page.sidebar.selectbox[1].value == "Vertrieb"
+    assert not page.warning
+
+    page.sidebar.selectbox[1].select("Nur Lesen").run()
+    page.chat_input[0].set_value(TICKET_QUESTION).run()
+
+    assert not page.exception
+    assert [warning.value.partition(":")[0] for warning in page.warning] == ["Zugriff verweigert"]
+    events = client.get(
+        "/v1/audit-events", params={"tenant_id": "tenant-alpha", "role": "admin"}
+    ).json()
+    assert [event["outcome"] for event in events] == ["success", "blocked"]

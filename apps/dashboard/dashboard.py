@@ -27,6 +27,7 @@ ROLES = {
     "Betrieb": "operations",
     "Compliance": "compliance",
     "Administration": "admin",
+    "Nur Lesen": "viewer",
 }
 SUGGESTED_QUESTIONS = (
     (
