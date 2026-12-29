@@ -51,6 +51,12 @@ auf. Jetzt schlägt die Prüfung fehl, sobald eine verwendete Bibliothek nicht e
 **Prozentwerte ohne Bedeutung.** Die Oberfläche zeigte „Relevanz 205 %“, weil ein
 interner Rangwert als Prozentzahl formatiert war. Heute stehen dort Rang und Stufe.
 
+**Ein Chatverlauf, der den Wechsel überlebte.** Wer als „Vertrieb“ nach Kundendaten
+fragte und dann zu „Nur Lesen“ oder einem anderen Mandanten wechselte, sah die alten
+Antworten weiter und konnte sie exportieren. Suche und Schnittstelle waren richtig
+gefiltert, die Oberfläche nicht. Seit Version 1.1.1 beginnt jeder Wechsel eine neue
+Unterhaltung.
+
 ## Was eine getrennte Prüfung ergab
 
 Eine getrennte Prüfung mit Fragen, die nicht wortgleich im Testdatensatz standen,

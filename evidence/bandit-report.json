@@ -1,6 +1,6 @@
 {
   "errors": [],
-  "generated_at": "2026-12-29T16:00:18Z",
+  "generated_at": "2026-12-29T17:01:31Z",
   "metrics": {
     "_totals": {
       "CONFIDENCE.HIGH": 16,
@@ -11,7 +11,7 @@
       "SEVERITY.LOW": 16,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 7648,
+      "loc": 7674,
       "nosec": 0,
       "skipped_tests": 10
     },
@@ -37,7 +37,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 729,
+      "loc": 755,
       "nosec": 0,
       "skipped_tests": 2
     },

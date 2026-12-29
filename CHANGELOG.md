@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1 - 2026-12-29
+
+- Fixed: the chat kept its answers after a change of role or tenant, so customer data
+  stayed visible and could be exported by a role without access. Every change now
+  starts a new conversation and says so.
+- The tiles under "Monitoring" wrap on narrow windows instead of being cut off.
+- Streamlit usage statistics are also off when the dashboard starts without Docker.
+
 ## 1.1.0 - 2026-12-29
 
 - The README links the case study below the introduction, in the English summary and

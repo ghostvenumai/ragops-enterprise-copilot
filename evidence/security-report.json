@@ -28,7 +28,7 @@
       "status": "passed"
     },
     {
-      "duration_ms": 2367.59,
+      "duration_ms": 2247.118,
       "name": "bandit",
       "returncode": 0,
       "status": "passed",
