@@ -1,0 +1,3 @@
+# The demo runs locally and sends no usage statistics to Streamlit.
+[browser]
+gatherUsageStats = false
